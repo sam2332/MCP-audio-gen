@@ -9,6 +9,25 @@ A modular Model Context Protocol (MCP) server for generating synthetic audio, lo
 - **WAV Export**: Generates high-quality 44.1kHz WAV files locally.
 - **Testing**: Full test suite with Vitest.
 
+## Available Instruments
+
+- **Synthesizers**:
+  - `oscillator`: Basic waveforms (sine, square, saw, triangle).
+  - `saw-synth`: A rich sawtooth synthesiser for leads and bass.
+  - `pad-synth`: Atmospheric pad sounds.
+  - `noise`: Noise generator (white, pink, brown).
+
+- **Acoustic / Electric**:
+  - `piano`: Basic synthesized piano.
+  - `acoustic-guitar`: Plucked acoustic guitar emulation.
+  - `electric-guitar`: Distorted rock guitar.
+  - `electric-bass`: Clean electric bass guitar.
+
+- **Drums**:
+  - `kick`: Electronic kick drum.
+  - `snare`: Synthetic snare drum.
+  - `hihat`: Metallic hi-hats (closed/open).
+
 ## Tools
 
 ### 1. `list_instruments`
@@ -16,11 +35,18 @@ Returns a list of available instrument plugins and their presets.
 
 ### 2. `generate_sound`
 Quickly generate a single sound effect or note.
-*   **Args**: `instrument` (string), `note` (string), `duration` (number), `preset` (optional), `filename` (string)
+*   **Args**:
+    *   `instrument` (string): The instrument ID (e.g., "piano", "kick").
+    *   `note` (string): Note name (e.g., "C4") or frequency.
+    *   `duration` (number): Duration in seconds.
+    *   `preset` (optional string): Specific preset to use.
+    *   `filename` (string): Output filename (e.g., "sound.wav").
 
 ### 3. `render_score`
 Render a complex multi-track composition.
-*   **Args**: `score` (JSON string), `filename` (string)
+*   **Args**:
+    *   `score` (JSON string): Structure containing tempo and tracks.
+    *   `filename` (string): Output filename.
 
 #### Score Format Example
 ```json
@@ -28,10 +54,20 @@ Render a complex multi-track composition.
   "tempo": 120,
   "tracks": [
     {
-      "instrumentId": "oscillator",
+      "instrumentId": "kick",
+      "events": [
+        { "note": "C2", "duration": 0.1, "startTime": 0, "velocity": 1.0 },
+        { "note": "C2", "duration": 0.1, "startTime": 1, "velocity": 1.0 },
+        { "note": "C2", "duration": 0.1, "startTime": 2, "velocity": 1.0 },
+        { "note": "C2", "duration": 0.1, "startTime": 3, "velocity": 1.0 }
+      ]
+    },
+    {
+      "instrumentId": "piano",
       "events": [
         { "note": "C4", "duration": 0.5, "startTime": 0, "velocity": 0.8 },
-        { "note": "E4", "duration": 0.5, "startTime": 0.5, "velocity": 0.8 }
+        { "note": "E4", "duration": 0.5, "startTime": 0.5, "velocity": 0.8 },
+        { "note": "G4", "duration": 0.5, "startTime": 1.0, "velocity": 0.8 }
       ]
     }
   ]
@@ -49,17 +85,23 @@ npm install
 ```bash
 npm run build
 ```
-This compiles the TypeScript source to `./dist`.
 
-### Run Tests
-```bash
-npm test
+### MCP Configuration
+
+Add this to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "audio-gen": {
+      "command": "node",
+      "args": [
+        "D:\\mcp\\audio-gen\\dist\\index.js"
+      ]
+    }
+  }
+}
 ```
-
-### Debugging in VS Code
-1. Ensure the "MCP Server" extension is installed (if available).
-2. Uses `.vscode/mcp.json` for configuration.
-3. Open the "Run and Debug" side bar and launch "Audio Gen Server" (if a launch config exists) or attach via the MCP client features.
 
 ## Project Structure
 - `src/core`: Audio engine logic (Mixer, Utils).
