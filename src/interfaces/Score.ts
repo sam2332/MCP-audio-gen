@@ -13,5 +13,6 @@ export interface Track {
 
 export interface Score {
   tempo?: number;
+  loopDuration?: number; // If set, enables wrapping for seamless looping
   tracks: Track[];
 }

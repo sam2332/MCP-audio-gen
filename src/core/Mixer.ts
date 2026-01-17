@@ -23,15 +23,19 @@ export class Mixer {
   render(score: Score): Float32Array {
     // 1. Calculate total duration
     let totalDuration = 0;
-    score.tracks.forEach(track => {
-      track.events.forEach(event => {
-        const end = event.startTime + event.duration;
-        if (end > totalDuration) totalDuration = end;
-      });
-    });
-
-    // Add some tail
-    totalDuration += 1.0; 
+    
+    if (score.loopDuration) {
+        totalDuration = score.loopDuration;
+    } else {
+        score.tracks.forEach(track => {
+          track.events.forEach(event => {
+            const end = event.startTime + event.duration;
+            if (end > totalDuration) totalDuration = end;
+          });
+        });
+        // Add some tail if not looping
+        totalDuration += 1.0; 
+    }
 
     // 2. Create master buffer
     const numSamples = Math.ceil(totalDuration * this.sampleRate);
@@ -58,8 +62,16 @@ export class Mixer {
         
         // MIXING LOOP
         for (let i = 0; i < eventBuffer.length; i++) {
-          if (startIndex + i < masterBuffer.length) {
-            masterBuffer[startIndex + i] += eventBuffer[i];
+          let targetIndex = startIndex + i;
+          
+          if (score.loopDuration) {
+              // Wrap around logic for seamless looping
+              targetIndex = targetIndex % numSamples;
+              masterBuffer[targetIndex] += eventBuffer[i];
+          } else {
+              if (targetIndex < masterBuffer.length) {
+                masterBuffer[targetIndex] += eventBuffer[i];
+              }
           }
         }
       });
