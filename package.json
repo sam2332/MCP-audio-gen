@@ -1,0 +1,23 @@
+{
+  "name": "audio-gen",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "@types/node": "^25.0.9",
+    "@types/wav-encoder": "^1.3.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.17",
+    "wav-encoder": "^1.3.0",
+    "zod": "^4.3.5"
+  }
+}
