@@ -16,6 +16,7 @@ import { PianoPlugin } from "./plugins/Piano.js";
 import { AcousticGuitarPlugin } from "./plugins/AcousticGuitar.js";
 import { PadSynthPlugin } from "./plugins/PadSynth.js";
 import { ElectricGuitarPlugin, ElectricBassPlugin } from "./plugins/ElectricRock.js";
+import { SawSynthPlugin } from "./plugins/SawSynth.js";
 import { Score } from "./interfaces/Score.js";
 
 // Initialize Engine
@@ -30,6 +31,7 @@ mixer.registerPlugin(new AcousticGuitarPlugin());
 mixer.registerPlugin(new PadSynthPlugin());
 mixer.registerPlugin(new ElectricGuitarPlugin());
 mixer.registerPlugin(new ElectricBassPlugin());
+mixer.registerPlugin(new SawSynthPlugin());
 
 // Create Server
 const server = new McpServer({
@@ -84,12 +86,29 @@ server.tool(
     try {
       const scoreObj = JSON.parse(score) as Score;
       const buffer = mixer.render(scoreObj);
+      
+      // Check for silence
+      let maxAmp = 0;
+      for (let i = 0; i < buffer.length; i++) {
+         if (Math.abs(buffer[i]) > maxAmp) maxAmp = Math.abs(buffer[i]);
+      }
+      
+      if (maxAmp === 0) {
+          return {
+              content: [{
+                  type: "text",
+                  text: "Warning: Generated audio is completely silent (all zeros)."
+              }],
+              isError: true
+          };
+      }
+
       const filePath = await saveWav(buffer, filename);
       
       return {
         content: [{
           type: "text",
-          text: `Successfully generated audio at: ${filePath}`
+          text: `Successfully generated audio at: ${filePath}. Max Amplitude: ${maxAmp.toFixed(4)}`
         }]
       };
     } catch (error: any) {
